@@ -903,6 +903,9 @@
                 paidToday[p.id] = Math.floor(rawAmount / 10) * 10;
             });
 
+            // Save player state snapshot before applying this session's match results
+            const playersBeforeSession = JSON.parse(JSON.stringify(window.state.players));
+
             const updatedPlayers = JSON.parse(JSON.stringify(window.state.players));
             const detailedMatchResults = [];
 
@@ -975,7 +978,8 @@
                 matches: matches,
                 detailedMatches: detailedMatchResults,
                 paidToday: paidToday,
-                winsToday: playerWinsToday
+                winsToday: playerWinsToday,
+                playersBefore: playersBeforeSession
             };
 
             window.state.history.unshift(newHistoryItem);
@@ -1118,21 +1122,105 @@
 
             const item = window.state.history[index];
 
-            window.state.players.forEach(p => {
-                if (item.winsToday && item.winsToday[p.id]) {
-                    p.totalWins = Math.max(0, p.totalWins - item.winsToday[p.id]);
-                }
-                p.totalGames = Math.max(0, p.totalGames - item.gameCount);
-                if (item.paidToday && item.paidToday[p.id]) {
-                    p.totalPaid = Math.max(0, p.totalPaid - item.paidToday[p.id]);
-                }
-            });
+            // Restore players to the state before this session was played
+            if (item.playersBefore) {
+                window.state.players = JSON.parse(JSON.stringify(item.playersBefore));
+            } else {
+                window.state.players.forEach(p => {
+                    if (item.winsToday && item.winsToday[p.id]) {
+                        p.totalWins = Math.max(0, p.totalWins - item.winsToday[p.id]);
+                    }
+                    p.totalGames = Math.max(0, p.totalGames - item.gameCount);
+                    if (item.paidToday && item.paidToday[p.id]) {
+                        p.totalPaid = Math.max(0, p.totalPaid - item.paidToday[p.id]);
+                    }
+                    if (item.detailedMatches) {
+                        let netDeltaDama = 0;
+                        item.detailedMatches.forEach(m => {
+                            m.playerStates.forEach(st => {
+                                if (st.playerId === p.id) {
+                                    netDeltaDama += (st.deltaDama || 0);
+                                }
+                            });
+                        });
+                        p.dama -= netDeltaDama;
+                    }
+                });
+            }
 
             window.state.history.splice(index, 1);
-            window.saveState();
 
+            // If there are newer history items that were played after this deleted item,
+            // re-apply them in chronological order so subsequent games' promotion/relegation stacks and damas remain accurate.
+            if (index > 0) {
+                const newerItems = window.state.history.slice(0, index).reverse();
+                const stepPromo = window.state.settings.stepPromo || 20;
+                const stepReleg = window.state.settings.stepReleg || 20;
+                const targetWinStack = window.state.settings.targetWinStack || 2;
+                const targetLossStack = window.state.settings.targetLossStack || 2;
+
+                newerItems.forEach(newerItem => {
+                    newerItem.playersBefore = JSON.parse(JSON.stringify(window.state.players));
+                    const updatedPlayers = window.state.players;
+                    const detailedMatchResults = [];
+                    const playerWinsToday = { '창대': 0, '준수': 0, '성준': 0 };
+
+                    newerItem.matches.forEach(match => {
+                        const matchEvents = [];
+                        playerWinsToday[match.rank1] = (playerWinsToday[match.rank1] || 0) + 1;
+
+                        updatedPlayers.forEach(p => {
+                            let changeType = 'none';
+                            let deltaDama = 0;
+
+                            if (p.id === match.rank1) {
+                                p.winStack += 1;
+                                p.lossStack = 0;
+                                if (p.winStack >= targetWinStack) {
+                                    p.dama += stepPromo;
+                                    p.winStack = 0;
+                                    changeType = 'promoted';
+                                    deltaDama = stepPromo;
+                                }
+                            } else if (p.id === match.rank2) {
+                                p.winStack = 0;
+                                p.lossStack = 0;
+                            } else if (p.id === match.rank3) {
+                                p.lossStack += 1;
+                                p.winStack = 0;
+                                if (p.lossStack >= targetLossStack) {
+                                    p.dama -= stepReleg;
+                                    p.lossStack = 0;
+                                    changeType = 'relegated';
+                                    deltaDama = -stepReleg;
+                                }
+                            }
+
+                            matchEvents.push({
+                                playerId: p.id,
+                                name: p.name,
+                                currentDama: p.dama,
+                                changeType: changeType,
+                                deltaDama: deltaDama
+                            });
+                        });
+
+                        detailedMatchResults.push({
+                            rank1: match.rank1,
+                            rank2: match.rank2,
+                            rank3: match.rank3,
+                            playerStates: matchEvents
+                        });
+                    });
+
+                    newerItem.detailedMatches = detailedMatchResults;
+                    newerItem.winsToday = playerWinsToday;
+                });
+            }
+
+            window.saveState();
             renderAll();
-            showModal('삭제 완료', '기록이 삭제되었으며 누적 통계 데이터가 복원되었습니다.');
+            showModal('삭제 완료', '기록이 삭제되었으며 누적 통계 데이터 및 승강등 조건(다마수·연승연패)이 복원되었습니다.');
         }
 
         function confirmResetAll() {
