@@ -2133,44 +2133,59 @@
                     if (detailedMatchList.length > 0) {
                         matchesSummary = detailedMatchList.map((m, idx) => {
                             const states = toArraySafe(m && m.playerStates);
-                            const getDamaText = (pId) => {
+                            const renderRankCell = (medal, nameClass, pId) => {
                                 const st = states.find(s => s && (s.playerId === pId || s.name === pId));
-                                if (!st) return '';
-                                const rawDelta = Number(st.deltaDama);
-                                const hasNumericDelta = st.deltaDama !== undefined && st.deltaDama !== null && st.deltaDama !== '' && Number.isFinite(rawDelta);
-                                let tag = '';
-                                if (hasNumericDelta && rawDelta !== 0) {
-                                    if (rawDelta > 0) {
-                                        tag = `<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[9px] px-1 py-0.5 rounded font-bold ml-1 whitespace-nowrap">▲ +${rawDelta} 승급</span>`;
-                                    } else {
-                                        tag = `<span class="bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[9px] px-1 py-0.5 rounded font-bold ml-1 whitespace-nowrap">▼ ${rawDelta} 강등</span>`;
+                                const damaText = st
+                                    ? `<span class="text-[10px] text-slate-400 font-normal tabular-nums">(${st.currentDama})</span>`
+                                    : '';
+
+                                let tagHTML = '';
+                                if (st) {
+                                    const rawDelta = Number(st.deltaDama);
+                                    const hasNumericDelta = st.deltaDama !== undefined && st.deltaDama !== null && st.deltaDama !== '' && Number.isFinite(rawDelta);
+                                    if (hasNumericDelta && rawDelta !== 0) {
+                                        if (rawDelta > 0) {
+                                            tagHTML = `<span class="inline-flex items-center bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[9px] px-1.5 py-0.5 rounded font-bold leading-none whitespace-nowrap">▲ +${rawDelta} 승급</span>`;
+                                        } else {
+                                            tagHTML = `<span class="inline-flex items-center bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[9px] px-1.5 py-0.5 rounded font-bold leading-none whitespace-nowrap">▼ ${rawDelta} 강등</span>`;
+                                        }
+                                    } else if (!hasNumericDelta && st.changeType === 'promoted') {
+                                        tagHTML = `<span class="inline-flex items-center bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[9px] px-1.5 py-0.5 rounded font-bold leading-none whitespace-nowrap">▲ 승급</span>`;
+                                    } else if (!hasNumericDelta && st.changeType === 'relegated') {
+                                        tagHTML = `<span class="inline-flex items-center bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[9px] px-1.5 py-0.5 rounded font-bold leading-none whitespace-nowrap">▼ 강등</span>`;
                                     }
-                                } else if (!hasNumericDelta && st.changeType === 'promoted') {
-                                    tag = `<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[9px] px-1 py-0.5 rounded font-bold ml-1 whitespace-nowrap">▲ 승급</span>`;
-                                } else if (!hasNumericDelta && st.changeType === 'relegated') {
-                                    tag = `<span class="bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[9px] px-1 py-0.5 rounded font-bold ml-1 whitespace-nowrap">▼ 강등</span>`;
                                 }
-                                return `<span class="text-[10px] text-slate-400 font-normal">(${st.currentDama})</span>${tag}`;
+
+                                return `
+                                    <div class="min-w-0 flex flex-col items-start gap-1">
+                                        <div class="inline-flex items-center gap-0.5 whitespace-nowrap leading-tight">
+                                            <span>${medal}</span><span class="${nameClass}">${getplayerName(pId)}</span>${damaText}
+                                        </div>
+                                        ${tagHTML}
+                                    </div>
+                                `;
                             };
 
                             return `
-                                <div class="text-[11px] text-slate-300 py-1 border-b border-slate-800/60 last:border-0 space-y-1">
-                                    <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-                                        <span class="text-slate-500 font-bold">${idx + 1}판:</span>
-                                        <span class="whitespace-nowrap">🥇<strong class="text-emerald-400">${getplayerName(m.rank1)}</strong> ${getDamaText(m.rank1)}</span>
-                                        <span class="whitespace-nowrap">🥈<span class="text-amber-300">${getplayerName(m.rank2)}</span> ${getDamaText(m.rank2)}</span>
-                                        <span class="whitespace-nowrap">🥉<span class="text-rose-400">${getplayerName(m.rank3)}</span> ${getDamaText(m.rank3)}</span>
+                                <div class="flex items-start gap-1 text-[11px] text-slate-300 py-1.5 first:pt-0 last:pb-0 border-b border-slate-800/60 last:border-0">
+                                    <span class="w-6 shrink-0 text-slate-500 font-bold text-[10px] pt-0.5 tabular-nums">${idx + 1}판</span>
+                                    <div class="flex-1 grid grid-cols-3 gap-1 min-w-0">
+                                        ${renderRankCell('🥇', 'text-emerald-400 font-bold', m.rank1)}
+                                        ${renderRankCell('🥈', 'text-amber-300 font-medium', m.rank2)}
+                                        ${renderRankCell('🥉', 'text-rose-400 font-medium', m.rank3)}
                                     </div>
                                 </div>
                             `;
                         }).join('');
                     } else {
-                        matchesSummary = item.matches.map((m, idx) => `
-                            <div class="text-[11px] text-slate-300 flex items-center justify-between py-0.5">
-                                <span class="text-slate-500 font-medium">${idx + 1}판:</span>
-                                <span>🥇<strong class="text-emerald-400">${getplayerName(m.rank1)}</strong></span>
-                                <span>🥈<span class="text-amber-300">${getplayerName(m.rank2)}</span></span>
-                                <span>🥉<span class="text-rose-400">${getplayerName(m.rank3)}</span></span>
+                        matchesSummary = toArraySafe(item.matches).map((m, idx) => `
+                            <div class="flex items-center gap-1 text-[11px] text-slate-300 py-1 first:pt-0 last:pb-0 border-b border-slate-800/60 last:border-0">
+                                <span class="w-6 shrink-0 text-slate-500 font-bold text-[10px] tabular-nums">${idx + 1}판</span>
+                                <div class="flex-1 grid grid-cols-3 gap-1 min-w-0">
+                                    <div class="inline-flex items-center gap-0.5 whitespace-nowrap"><span>🥇</span><strong class="text-emerald-400">${getplayerName(m.rank1)}</strong></div>
+                                    <div class="inline-flex items-center gap-0.5 whitespace-nowrap"><span>🥈</span><span class="text-amber-300">${getplayerName(m.rank2)}</span></div>
+                                    <div class="inline-flex items-center gap-0.5 whitespace-nowrap"><span>🥉</span><span class="text-rose-400">${getplayerName(m.rank3)}</span></div>
+                                </div>
                             </div>
                         `).join('');
                     }
