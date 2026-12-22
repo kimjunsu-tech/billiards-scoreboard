@@ -67,15 +67,32 @@
 
     <!-- Header -->
     <header class="bg-slate-900 border-b border-slate-800 p-4 sticky top-0 z-30 shadow-md">
-        <div class="flex justify-between items-center">
-            <div class="flex items-center space-x-2">
-                <i class="fa-solid font-bold fa-circle text-emerald-500 text-xl"></i>
-                <h1 class="font-black text-xl tracking-tight text-white flex items-center gap-1.5">
+        <div class="flex justify-between items-center gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+                <i class="fa-solid font-bold fa-circle text-emerald-500 text-lg shrink-0"></i>
+                <h1 class="font-black text-base sm:text-lg tracking-tight text-white flex items-center whitespace-nowrap">
                     당구 삼국지
                 </h1>
+                <div class="flex items-center gap-1.5 ml-1 shrink-0">
+                    <button type="button" onclick="exportBackupJson()" title="JSON 백업 다운로드" aria-label="JSON 백업 다운로드" class="w-7 h-7 rounded-[10px] bg-slate-800/90 hover:bg-indigo-500/15 active:scale-95 border border-slate-700/80 hover:border-indigo-400/50 text-indigo-400 hover:text-indigo-300 flex items-center justify-center shadow-sm transition">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 4.5v10" />
+                            <path d="M8.5 11L12 14.5L15.5 11" />
+                            <path d="M5 15.5V17a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 17v-1.5" />
+                        </svg>
+                    </button>
+                    <button type="button" onclick="triggerImportBackupJson()" title="JSON 백업 불러오기" aria-label="JSON 백업 불러오기" class="w-7 h-7 rounded-[10px] bg-slate-800/90 hover:bg-emerald-500/15 active:scale-95 border border-slate-700/80 hover:border-emerald-400/50 text-emerald-400 hover:text-emerald-300 flex items-center justify-center shadow-sm transition">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 14.5v-10" />
+                            <path d="M8.5 8L12 4.5L15.5 8" />
+                            <path d="M5 15.5V17a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 17v-1.5" />
+                        </svg>
+                    </button>
+                    <input type="file" id="json-backup-input" accept=".json,application/json" class="hidden" onchange="handleImportBackupJson(event)">
+                </div>
             </div>
-            <div class="flex items-center gap-2">
-                <span id="sync-status" class="text-[10px] px-2 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-1">
+            <div class="flex items-center gap-2 shrink-0 whitespace-nowrap">
+                <span id="sync-status" class="text-[10px] px-2 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-1 whitespace-nowrap">
                     <i class="fa-solid fa-cloud-arrow-up text-slate-500"></i> 연결 중...
                 </span>
             </div>
@@ -87,52 +104,16 @@
 
         <!-- TAB 1: 현재 다마수 Dashboard -->
         <section id="tab-1" class="tab-content space-y-4">
-            <div class="bg-slate-900/80 p-4 rounded-2xl border border-slate-800 backdrop-blur space-y-3">
-                <div class="flex justify-between items-center gap-2 border-b border-slate-800/80 pb-2">
+            <div class="bg-slate-900/80 p-4 rounded-2xl border border-slate-800 backdrop-blur">
+                <div class="flex justify-between items-center gap-2">
                     <h2 class="text-sm sm:text-base font-bold text-emerald-400 flex items-center gap-1.5 whitespace-nowrap">
                         <i class="fa-solid fa-trophy"></i> 현재 다마수 대시보드
                     </h2>
-                    <span class="text-[10px] sm:text-xs text-slate-400 whitespace-nowrap shrink-0">실시간 클라우드 연동</span>
+                    <button type="button" onclick="openRuleSettingsModal()" title="승강등 조건 규칙 설정" aria-label="승강등 조건 규칙 설정" class="h-7 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-300 hover:text-emerald-400 flex items-center justify-center gap-1 text-xs font-medium whitespace-nowrap transition shrink-0">
+                        <i class="fa-solid fa-gear text-xs"></i>
+                        <span>기준 설정</span>
+                    </button>
                 </div>
-
-                <!-- Custom Rule Settings: Promotion / Relegation Step & Target Values -->
-                <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-700/80 space-y-3">
-                    <div class="flex justify-between items-center text-xs border-b border-slate-700/50 pb-1.5">
-                        <span class="font-bold text-slate-300 flex items-center gap-1">
-                            <i class="fa-solid fa-sliders text-emerald-400"></i> 승강등 조건 규칙 설정
-                        </span>
-                        <span class="text-[10px] text-slate-400">실시간 저장</span>
-                    </div>
-                   
-                    <!-- Dama Adjustment Amounts -->
-                    <div class="grid grid-cols-2 gap-2 text-xs">
-                        <div>
-                            <label class="block text-[10px] text-slate-400 mb-1">승급 다마 (+)</label>
-                            <input type="number" id="step-promo" min="5" max="100" step="5" value="20" onchange="handleRuleInput()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-emerald-400 font-bold text-center focus:outline-none focus:border-emerald-500">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] text-slate-400 mb-1">강등 다마 (-)</label>
-                            <input type="number" id="step-releg" min="5" max="100" step="5" value="20" onchange="handleRuleInput()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-rose-400 font-bold text-center focus:outline-none focus:border-rose-500">
-                        </div>
-                    </div>
-
-                    <!-- Consecutive Stack Thresholds -->
-                    <div class="grid grid-cols-2 gap-2 text-xs pt-1 border-t border-slate-700/40">
-                        <div>
-                            <label class="block text-[10px] text-slate-400 mb-1">승급 필요 1등 연속 횟수</label>
-                            <input type="number" id="target-win-stack" min="1" max="10" step="1" value="2" onchange="handleRuleInput()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-amber-300 font-bold text-center focus:outline-none focus:border-amber-500">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] text-slate-400 mb-1">강등 필요 3등 연속 횟수</label>
-                            <input type="number" id="target-loss-stack" min="1" max="10" step="1" value="2" onchange="handleRuleInput()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-rose-300 font-bold text-center focus:outline-none focus:border-rose-500">
-                        </div>
-                    </div>
-                </div>
-
-                <p id="rule-description-text" class="text-xs text-slate-400">
-                    <span id="text-win-target" class="text-amber-300 font-bold">2연속</span> 1등 시 <span id="text-promo-val" class="text-emerald-400 font-bold">+20</span> 승급 |
-                    <span id="text-loss-target" class="text-rose-300 font-bold">2연속</span> 3등 시 <span id="text-releg-val" class="text-red-400 font-bold">-20</span> 강등
-                </p>
             </div>
 
             <!-- Player Status Cards List -->
@@ -143,7 +124,7 @@
             <div class="p-3 bg-slate-900/50 rounded-xl border border-slate-800/80 text-xs text-slate-400 space-y-1">
                 <div class="font-semibold text-slate-300 mb-1"><i class="fa-solid fa-circle-info mr-1 text-emerald-500"></i> 안내 사항</div>
                 <p class="text-[11px] text-slate-400">
-                    * 클라우드 동기화가 활성화되어 동일한 기기 및 웹 연결에서 실시간 데이터가 자동으로 공유됩니다.
+                    * 실시간 데이터가 자동으로 공유됩니다.
                 </p>
                 <p class="text-[11px] text-slate-400 border-t border-slate-800/80 mt-1 pt-1">
                     * 다마수 숫자를 클릭하거나 <i class="fa-solid fa-pen-to-square text-emerald-400"></i> 버튼을 눌러 언제든지 수동 변경할 수 있습니다.
@@ -155,33 +136,13 @@
         <section id="tab-2" class="tab-content space-y-4 hidden">
             <!-- Settings Form -->
             <div class="bg-slate-900/90 p-4 rounded-2xl border border-slate-800 space-y-4">
-                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                    <h2 class="text-lg font-bold text-emerald-400 flex items-center gap-2">
-                        <i class="fa-solid fa-calculator"></i> 게임 결과 & 정산 입력
+                <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                    <h2 class="text-lg font-bold text-emerald-400 flex items-center gap-2 whitespace-nowrap">
+                        <i class="fa-solid fa-calculator"></i> 게임 결과 입력
                     </h2>
-                </div>
-
-                <!-- Settlement Ratio Customization -->
-                <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-700/80 space-y-2">
-                    <div class="flex justify-between items-center text-xs">
-                        <span class="font-bold text-slate-300 flex items-center gap-1">
-                            <i class="fa-solid fa-sliders text-emerald-400"></i> 게임비 분담 지분율 설정
-                        </span>
-                        <span class="text-[10px] text-slate-400">1등: 0% 고정</span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2 text-xs">
-                        <div>
-                            <label class="block text-[10px] text-slate-400 mb-1">2등 지분율 (%)</label>
-                            <input type="number" id="ratio-rank2" min="0" max="100" step="5" value="30" oninput="handleRatioInput('rank2')" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-amber-300 font-bold text-center focus:outline-none focus:border-amber-500">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] text-slate-400 mb-1">3등 지분율 (%)</label>
-                            <input type="number" id="ratio-rank3" min="0" max="100" step="5" value="70" oninput="handleRatioInput('rank3')" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-rose-300 font-bold text-center focus:outline-none focus:border-rose-500">
-                        </div>
-                    </div>
-                    <div class="text-[10px] text-slate-400 text-right">
-                        * 비율 합계: <span id="ratio-sum-display" class="font-bold text-emerald-400">100%</span>
-                    </div>
+                    <button type="button" onclick="openRatioSettingsModal()" title="게임비 분담 지분율 설정" aria-label="게임비 분담 지분율 설정" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-300 hover:text-emerald-400 flex items-center justify-center transition shrink-0">
+                        <i class="fa-solid fa-gear text-xs"></i>
+                    </button>
                 </div>
 
                 <!-- Date & Game Count Row -->
@@ -328,6 +289,178 @@
         </div>
     </nav>
 
+    <!-- Rule Settings Modal -->
+    <div id="rule-settings-modal" onclick="if (event.target === this) closeRuleSettingsModal()" class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 hidden backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-sm max-h-[90vh] overflow-y-auto rounded-2xl p-5 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-1.5">
+                    <i class="fa-solid fa-sliders text-emerald-400"></i> 승강등 조건 규칙 설정
+                </h3>
+                <button type="button" onclick="closeRuleSettingsModal()" title="닫기" aria-label="닫기" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <div class="space-y-2.5">
+                <!-- 1등 연속 규칙 -->
+                <div id="rule-rank1-card" class="bg-slate-950/70 border border-slate-700 rounded-xl p-3 space-y-2.5 transition">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="text-sm leading-none">🥇</span>
+                            <span class="text-xs font-bold text-emerald-300 whitespace-nowrap">1등 연속 규칙</span>
+                        </div>
+                        <label for="rule-rank1-enabled" class="inline-flex items-center gap-2 cursor-pointer shrink-0">
+                            <span id="rule-rank1-status" class="text-[11px] font-bold text-emerald-400">사용</span>
+                            <span class="relative inline-flex items-center">
+                                <input type="checkbox" id="rule-rank1-enabled" checked onchange="handleRuleInput()" class="sr-only peer">
+                                <span class="relative block w-9 h-5 bg-slate-700 rounded-full transition-colors peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></span>
+                            </span>
+                        </label>
+                    </div>
+                    <div id="rule-rank1-fields" class="grid grid-cols-2 gap-2.5 transition-opacity">
+                        <div>
+                            <label for="rule-rank1-target" class="block text-[10px] text-slate-400 mb-1">연속 횟수 (1~10)</label>
+                            <div class="flex items-center bg-slate-900 border border-slate-700 rounded-lg overflow-hidden h-9 focus-within:border-emerald-500">
+                                <input type="number" id="rule-rank1-target" min="1" max="10" step="1" value="2" inputmode="numeric" onchange="handleRuleInput()" class="w-full h-full bg-transparent px-2 text-sm font-bold text-white text-center focus:outline-none disabled:cursor-not-allowed">
+                                <span class="pr-2.5 text-[11px] font-semibold text-slate-400 shrink-0">회</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="rule-rank1-amount" class="block text-[10px] text-slate-400 mb-1">다마 증감 (-100~+100)</label>
+                            <div class="flex items-center bg-slate-900 border border-slate-700 rounded-lg overflow-hidden h-9 focus-within:border-emerald-500">
+                                <button type="button" id="rule-rank1-sign" data-sign="1" onclick="toggleRuleSign(1)" title="부호 전환 (+/-)" aria-label="1등 다마 증감 부호 전환" class="w-9 h-full shrink-0 flex items-center justify-center font-black text-base border-r border-slate-700 bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 active:scale-95 transition disabled:cursor-not-allowed">+</button>
+                                <input type="number" id="rule-rank1-amount" min="0" max="100" step="5" value="20" inputmode="numeric" onchange="handleRuleInput()" class="w-full h-full bg-transparent px-2 text-sm font-bold text-emerald-400 text-center focus:outline-none disabled:cursor-not-allowed">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2등 연속 규칙 -->
+                <div id="rule-rank2-card" class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3 space-y-2.5 transition">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="text-sm leading-none">🥈</span>
+                            <span class="text-xs font-bold text-amber-300 whitespace-nowrap">2등 연속 규칙</span>
+                        </div>
+                        <label for="rule-rank2-enabled" class="inline-flex items-center gap-2 cursor-pointer shrink-0">
+                            <span id="rule-rank2-status" class="text-[11px] font-bold text-slate-500">미사용</span>
+                            <span class="relative inline-flex items-center">
+                                <input type="checkbox" id="rule-rank2-enabled" onchange="handleRuleInput()" class="sr-only peer">
+                                <span class="relative block w-9 h-5 bg-slate-700 rounded-full transition-colors peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></span>
+                            </span>
+                        </label>
+                    </div>
+                    <div id="rule-rank2-fields" class="grid grid-cols-2 gap-2.5 transition-opacity opacity-40 pointer-events-none select-none">
+                        <div>
+                            <label for="rule-rank2-target" class="block text-[10px] text-slate-400 mb-1">연속 횟수 (1~10)</label>
+                            <div class="flex items-center bg-slate-900 border border-slate-700 rounded-lg overflow-hidden h-9 focus-within:border-amber-500">
+                                <input type="number" id="rule-rank2-target" min="1" max="10" step="1" value="2" inputmode="numeric" disabled onchange="handleRuleInput()" class="w-full h-full bg-transparent px-2 text-sm font-bold text-white text-center focus:outline-none disabled:cursor-not-allowed">
+                                <span class="pr-2.5 text-[11px] font-semibold text-slate-400 shrink-0">회</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="rule-rank2-amount" class="block text-[10px] text-slate-400 mb-1">다마 증감 (-100~+100)</label>
+                            <div class="flex items-center bg-slate-900 border border-slate-700 rounded-lg overflow-hidden h-9 focus-within:border-amber-500">
+                                <button type="button" id="rule-rank2-sign" data-sign="-1" disabled onclick="toggleRuleSign(2)" title="부호 전환 (+/-)" aria-label="2등 다마 증감 부호 전환" class="w-9 h-full shrink-0 flex items-center justify-center font-black text-base border-r border-slate-700 bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 active:scale-95 transition disabled:cursor-not-allowed">-</button>
+                                <input type="number" id="rule-rank2-amount" min="0" max="100" step="5" value="10" inputmode="numeric" disabled onchange="handleRuleInput()" class="w-full h-full bg-transparent px-2 text-sm font-bold text-rose-400 text-center focus:outline-none disabled:cursor-not-allowed">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3등 연속 규칙 -->
+                <div id="rule-rank3-card" class="bg-slate-950/70 border border-slate-700 rounded-xl p-3 space-y-2.5 transition">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="text-sm leading-none">🥉</span>
+                            <span class="text-xs font-bold text-rose-300 whitespace-nowrap">3등 연속 규칙</span>
+                        </div>
+                        <label for="rule-rank3-enabled" class="inline-flex items-center gap-2 cursor-pointer shrink-0">
+                            <span id="rule-rank3-status" class="text-[11px] font-bold text-emerald-400">사용</span>
+                            <span class="relative inline-flex items-center">
+                                <input type="checkbox" id="rule-rank3-enabled" checked onchange="handleRuleInput()" class="sr-only peer">
+                                <span class="relative block w-9 h-5 bg-slate-700 rounded-full transition-colors peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></span>
+                            </span>
+                        </label>
+                    </div>
+                    <div id="rule-rank3-fields" class="grid grid-cols-2 gap-2.5 transition-opacity">
+                        <div>
+                            <label for="rule-rank3-target" class="block text-[10px] text-slate-400 mb-1">연속 횟수 (1~10)</label>
+                            <div class="flex items-center bg-slate-900 border border-slate-700 rounded-lg overflow-hidden h-9 focus-within:border-rose-500">
+                                <input type="number" id="rule-rank3-target" min="1" max="10" step="1" value="2" inputmode="numeric" onchange="handleRuleInput()" class="w-full h-full bg-transparent px-2 text-sm font-bold text-white text-center focus:outline-none disabled:cursor-not-allowed">
+                                <span class="pr-2.5 text-[11px] font-semibold text-slate-400 shrink-0">회</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="rule-rank3-amount" class="block text-[10px] text-slate-400 mb-1">다마 증감 (-100~+100)</label>
+                            <div class="flex items-center bg-slate-900 border border-slate-700 rounded-lg overflow-hidden h-9 focus-within:border-rose-500">
+                                <button type="button" id="rule-rank3-sign" data-sign="-1" onclick="toggleRuleSign(3)" title="부호 전환 (+/-)" aria-label="3등 다마 증감 부호 전환" class="w-9 h-full shrink-0 flex items-center justify-center font-black text-base border-r border-slate-700 bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 active:scale-95 transition disabled:cursor-not-allowed">-</button>
+                                <input type="number" id="rule-rank3-amount" min="0" max="100" step="5" value="20" inputmode="numeric" onchange="handleRuleInput()" class="w-full h-full bg-transparent px-2 text-sm font-bold text-rose-400 text-center focus:outline-none disabled:cursor-not-allowed">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+                * 부호 버튼(<span class="text-emerald-400 font-bold">+</span>/<span class="text-rose-400 font-bold">-</span>)을 눌러 다마 증가·감소를 쉽게 전환할 수 있습니다.
+            </p>
+
+            <div class="pt-1">
+                <button type="button" onclick="closeRuleSettingsModal()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-sm transition">
+                    닫기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ratio Settings Modal -->
+    <div id="ratio-settings-modal" onclick="if (event.target === this) closeRatioSettingsModal()" class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 hidden backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-1.5">
+                    <i class="fa-solid fa-sliders text-emerald-400"></i> 게임비 분담 지분율 설정
+                </h3>
+                <button type="button" onclick="closeRatioSettingsModal()" title="닫기" aria-label="닫기" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-xs">
+                <div>
+                    <label for="ratio-rank1" class="block text-[10px] text-slate-400 mb-1">1등 지분율 (%)</label>
+                    <input type="number" id="ratio-rank1" min="0" max="100" step="5" value="0" oninput="handleRatioInput()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-emerald-300 font-bold text-center focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label for="ratio-rank2" class="block text-[10px] text-slate-400 mb-1">2등 지분율 (%)</label>
+                    <input type="number" id="ratio-rank2" min="0" max="100" step="5" value="30" oninput="handleRatioInput()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-amber-300 font-bold text-center focus:outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label for="ratio-rank3" class="block text-[10px] text-slate-400 mb-1">3등 지분율 (%)</label>
+                    <input type="number" id="ratio-rank3" min="0" max="100" step="5" value="70" oninput="handleRatioInput()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-rose-300 font-bold text-center focus:outline-none focus:border-rose-500">
+                </div>
+            </div>
+
+            <div class="space-y-1 text-right">
+                <div class="text-xs text-slate-400">
+                    * 비율 합계: <span id="ratio-sum-display" class="font-bold text-emerald-400">100%</span>
+                </div>
+                <p id="ratio-sum-warning" class="text-[11px] text-rose-400 hidden">
+                    세 지분율의 합계가 정확히 100%가 되어야 적용됩니다.
+                </p>
+            </div>
+
+            <div class="flex gap-2 pt-1">
+                <button type="button" onclick="closeRatioSettingsModal()" class="w-1/2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2.5 rounded-xl text-sm transition">
+                    취소
+                </button>
+                <button type="button" id="ratio-apply-btn" onclick="applyRatioSettings()" class="w-1/2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-sm transition">
+                    적용
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal Dialogs Container -->
     <div id="custom-modal" class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 hidden backdrop-blur-sm">
         <div class="bg-slate-900 border border-slate-800 w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-4">
@@ -358,19 +491,162 @@
         };
 
         const INITIAL_PLAYERS = [
-            { id: '창대', name: '창대', dama: 150, winStack: 0, lossStack: 0, totalWins: 0, totalGames: 0, totalPaid: 0 },
-            { id: '준수', name: '준수', dama: 240, winStack: 0, lossStack: 0, totalWins: 0, totalGames: 0, totalPaid: 0 },
-            { id: '성준', name: '성준', dama: 270, winStack: 0, lossStack: 0, totalWins: 0, totalGames: 0, totalPaid: 0 }
+            { id: '창대', name: '창대', dama: 150, winStack: 0, midStack: 0, lossStack: 0, totalWins: 0, totalGames: 0, totalPaid: 0 },
+            { id: '준수', name: '준수', dama: 240, winStack: 0, midStack: 0, lossStack: 0, totalWins: 0, totalGames: 0, totalPaid: 0 },
+            { id: '성준', name: '성준', dama: 270, winStack: 0, midStack: 0, lossStack: 0, totalWins: 0, totalGames: 0, totalPaid: 0 }
         ];
 
         const DEFAULT_SETTINGS = {
+            ratioRank1: 0,
             ratioRank2: 30,
             ratioRank3: 70,
+            rank1Enabled: true,
+            rank1TargetStack: 2,
+            rank1DeltaDama: 20,
+            rank2Enabled: false,
+            rank2TargetStack: 2,
+            rank2DeltaDama: -10,
+            rank3Enabled: true,
+            rank3TargetStack: 2,
+            rank3DeltaDama: -20,
             stepPromo: 20,
             stepReleg: 20,
             targetWinStack: 2,
             targetLossStack: 2
         };
+
+        function clampInt(value, min, max, fallback) {
+            const num = Number(value);
+            if (!Number.isFinite(num)) return fallback;
+            return Math.min(max, Math.max(min, Math.trunc(num)));
+        }
+
+        function normalizePlayers(rawPlayers) {
+            const list = Array.isArray(rawPlayers)
+                ? rawPlayers
+                : (rawPlayers && typeof rawPlayers === 'object' ? Object.values(rawPlayers) : []);
+
+            if (list.length === 0) {
+                return JSON.parse(JSON.stringify(INITIAL_PLAYERS));
+            }
+
+            return list.map((p, idx) => {
+                const fallback = INITIAL_PLAYERS[idx] || {
+                    id: `player_${idx + 1}`,
+                    name: `플레이어 ${idx + 1}`,
+                    dama: 150,
+                    winStack: 0,
+                    midStack: 0,
+                    lossStack: 0,
+                    totalWins: 0,
+                    totalGames: 0,
+                    totalPaid: 0
+                };
+                const src = (p && typeof p === 'object') ? p : {};
+                return {
+                    ...fallback,
+                    ...src,
+                    id: src.id || fallback.id,
+                    name: src.name || fallback.name,
+                    dama: Number.isFinite(Number(src.dama)) ? Number(src.dama) : fallback.dama,
+                    winStack: Number.isFinite(Number(src.winStack)) ? Math.max(0, Math.trunc(Number(src.winStack))) : 0,
+                    midStack: Number.isFinite(Number(src.midStack)) ? Math.max(0, Math.trunc(Number(src.midStack))) : 0,
+                    lossStack: Number.isFinite(Number(src.lossStack)) ? Math.max(0, Math.trunc(Number(src.lossStack))) : 0,
+                    totalWins: Number.isFinite(Number(src.totalWins)) ? Math.max(0, Math.trunc(Number(src.totalWins))) : 0,
+                    totalGames: Number.isFinite(Number(src.totalGames)) ? Math.max(0, Math.trunc(Number(src.totalGames))) : 0,
+                    totalPaid: Number.isFinite(Number(src.totalPaid)) ? Math.max(0, Number(src.totalPaid)) : 0
+                };
+            });
+        }
+
+        function normalizeSettings(rawSettings) {
+            const src = (rawSettings && typeof rawSettings === 'object' && !Array.isArray(rawSettings)) ? rawSettings : {};
+
+            const hasRank1Target = src.rank1TargetStack !== undefined && src.rank1TargetStack !== null && src.rank1TargetStack !== '';
+            const hasRank3Target = src.rank3TargetStack !== undefined && src.rank3TargetStack !== null && src.rank3TargetStack !== '';
+            const hasRank1Delta = src.rank1DeltaDama !== undefined && src.rank1DeltaDama !== null && src.rank1DeltaDama !== '';
+            const hasRank3Delta = src.rank3DeltaDama !== undefined && src.rank3DeltaDama !== null && src.rank3DeltaDama !== '';
+
+            const legacyPromo = Number(src.stepPromo);
+            const legacyReleg = Number(src.stepReleg);
+
+            const rank1Enabled = typeof src.rank1Enabled === 'boolean' ? src.rank1Enabled : DEFAULT_SETTINGS.rank1Enabled;
+            const rank1TargetStack = clampInt(
+                hasRank1Target ? src.rank1TargetStack : src.targetWinStack,
+                1,
+                10,
+                DEFAULT_SETTINGS.rank1TargetStack
+            );
+            const rank1DeltaDama = hasRank1Delta
+                ? clampInt(src.rank1DeltaDama, -100, 100, DEFAULT_SETTINGS.rank1DeltaDama)
+                : (Number.isFinite(legacyPromo) ? clampInt(Math.abs(legacyPromo), -100, 100, DEFAULT_SETTINGS.rank1DeltaDama) : DEFAULT_SETTINGS.rank1DeltaDama);
+
+            const rank2Enabled = typeof src.rank2Enabled === 'boolean' ? src.rank2Enabled : DEFAULT_SETTINGS.rank2Enabled;
+            const rank2TargetStack = clampInt(src.rank2TargetStack, 1, 10, DEFAULT_SETTINGS.rank2TargetStack);
+            const rank2DeltaDama = clampInt(src.rank2DeltaDama, -100, 100, DEFAULT_SETTINGS.rank2DeltaDama);
+
+            const rank3Enabled = typeof src.rank3Enabled === 'boolean' ? src.rank3Enabled : DEFAULT_SETTINGS.rank3Enabled;
+            const rank3TargetStack = clampInt(
+                hasRank3Target ? src.rank3TargetStack : src.targetLossStack,
+                1,
+                10,
+                DEFAULT_SETTINGS.rank3TargetStack
+            );
+            const rank3DeltaDama = hasRank3Delta
+                ? clampInt(src.rank3DeltaDama, -100, 100, DEFAULT_SETTINGS.rank3DeltaDama)
+                : (Number.isFinite(legacyReleg) ? clampInt(-Math.abs(legacyReleg), -100, 100, DEFAULT_SETTINGS.rank3DeltaDama) : DEFAULT_SETTINGS.rank3DeltaDama);
+
+            return {
+                ...DEFAULT_SETTINGS,
+                ...src,
+                ratioRank1: clampInt(src.ratioRank1, 0, 100, DEFAULT_SETTINGS.ratioRank1),
+                ratioRank2: clampInt(src.ratioRank2, 0, 100, DEFAULT_SETTINGS.ratioRank2),
+                ratioRank3: clampInt(src.ratioRank3, 0, 100, DEFAULT_SETTINGS.ratioRank3),
+                rank1Enabled,
+                rank1TargetStack,
+                rank1DeltaDama: rank1DeltaDama === 0 ? 0 : rank1DeltaDama,
+                rank2Enabled,
+                rank2TargetStack,
+                rank2DeltaDama: rank2DeltaDama === 0 ? 0 : rank2DeltaDama,
+                rank3Enabled,
+                rank3TargetStack,
+                rank3DeltaDama: rank3DeltaDama === 0 ? 0 : rank3DeltaDama,
+                stepPromo: Math.abs(rank1DeltaDama),
+                stepReleg: Math.abs(rank3DeltaDama),
+                targetWinStack: rank1TargetStack,
+                targetLossStack: rank3TargetStack
+            };
+        }
+
+        function normalizeHistory(rawHistory) {
+            const list = Array.isArray(rawHistory)
+                ? rawHistory
+                : (rawHistory && typeof rawHistory === 'object' ? Object.values(rawHistory) : []);
+            return list
+                .filter(item => item && typeof item === 'object')
+                .map(item => {
+                    if (!item.playersBefore) return item;
+                    return {
+                        ...item,
+                        playersBefore: normalizePlayers(item.playersBefore)
+                    };
+                });
+        }
+
+        function normalizeState(rawState) {
+            const src = (rawState && typeof rawState === 'object') ? rawState : {};
+            return {
+                players: normalizePlayers(src.players),
+                settings: normalizeSettings(src.settings),
+                history: normalizeHistory(src.history)
+            };
+        }
+
+        window.INITIAL_PLAYERS = INITIAL_PLAYERS;
+        window.DEFAULT_SETTINGS = DEFAULT_SETTINGS;
+        window.normalizePlayers = normalizePlayers;
+        window.normalizeSettings = normalizeSettings;
+        window.normalizeState = normalizeState;
 
         window.state = {
             players: JSON.parse(JSON.stringify(INITIAL_PLAYERS)),
@@ -409,9 +685,10 @@
                 const raw = localStorage.getItem(localKey);
                 if (!raw) return false;
                 const saved = JSON.parse(raw);
-                window.state.players = saved.players || JSON.parse(JSON.stringify(INITIAL_PLAYERS));
-                window.state.settings = { ...DEFAULT_SETTINGS, ...(saved.settings || {}) };
-                window.state.history = saved.history || [];
+                const normalized = normalizeState(saved);
+                window.state.players = normalized.players;
+                window.state.settings = normalized.settings;
+                window.state.history = normalized.history;
                 return true;
             } catch (e) {
                 console.warn('Could not load local saved state:', e);
@@ -438,13 +715,15 @@
                     applyingRemoteData = true;
                     if (snapshot.exists()) {
                         const data = snapshot.val();
-                        window.state.players = data.players || JSON.parse(JSON.stringify(INITIAL_PLAYERS));
-                        window.state.settings = { ...DEFAULT_SETTINGS, ...(data.settings || {}) };
-                        window.state.history = Array.isArray(data.history) ? data.history : (data.history ? Object.values(data.history) : []);
+                        const normalized = normalizeState(data);
+                        window.state.players = normalized.players;
+                        window.state.settings = normalized.settings;
+                        window.state.history = normalized.history;
                         localStorage.setItem(localKey, JSON.stringify(window.state));
                     } else {
                         // First connection: seed the shared database from this browser's saved data if available.
                         loadLocalState();
+                        window.state = normalizeState(window.state);
                         await set(stateRef, {
                             players: window.state.players,
                             settings: window.state.settings,
@@ -625,10 +904,17 @@
                         if (st && st.currentDama !== undefined && st.currentDama !== null) {
                             const damaNum = Number(st.currentDama);
                             seriesByPlayer[p.id].push(Number.isFinite(damaNum) ? damaNum : null);
-                            if (st.changeType === 'promoted' || st.changeType === 'relegated') {
+                            const rawDelta = Number(st.deltaDama);
+                            const hasNumericDelta = st.deltaDama !== undefined && st.deltaDama !== null && st.deltaDama !== '' && Number.isFinite(rawDelta);
+                            if (hasNumericDelta && rawDelta !== 0) {
+                                deltas[p.id] = {
+                                    changeType: rawDelta > 0 ? 'promoted' : 'relegated',
+                                    deltaDama: rawDelta
+                                };
+                            } else if (!hasNumericDelta && (st.changeType === 'promoted' || st.changeType === 'relegated')) {
                                 deltas[p.id] = {
                                     changeType: st.changeType,
-                                    deltaDama: st.deltaDama
+                                    deltaDama: null
                                 };
                             }
                         } else {
@@ -779,10 +1065,19 @@
                                         const meta = pointMeta[context.dataIndex];
                                         const deltaInfo = meta && meta.deltas ? meta.deltas[context.dataset.playerId] : null;
                                         let suffix = '';
-                                        if (deltaInfo && deltaInfo.changeType === 'promoted') {
-                                            suffix = ` (▲ +${deltaInfo.deltaDama || 20} 승급)`;
-                                        } else if (deltaInfo && deltaInfo.changeType === 'relegated') {
-                                            suffix = ` (▼ ${deltaInfo.deltaDama || -20} 강등)`;
+                                        if (deltaInfo) {
+                                            const hasDelta = typeof deltaInfo.deltaDama === 'number' && Number.isFinite(deltaInfo.deltaDama) && deltaInfo.deltaDama !== 0;
+                                            if (hasDelta) {
+                                                if (deltaInfo.deltaDama > 0) {
+                                                    suffix = ` (▲ +${deltaInfo.deltaDama} 승급)`;
+                                                } else {
+                                                    suffix = ` (▼ ${deltaInfo.deltaDama} 강등)`;
+                                                }
+                                            } else if (deltaInfo.changeType === 'promoted') {
+                                                suffix = ' (▲ 승급)';
+                                            } else if (deltaInfo.changeType === 'relegated') {
+                                                suffix = ' (▼ 강등)';
+                                            }
                                         }
                                         return ` ${playerName}: ${val} 다마${suffix}`;
                                     }
@@ -836,53 +1131,203 @@
         }
 
         function syncRatioUI() {
+            const r1Input = document.getElementById('ratio-rank1');
             const r2Input = document.getElementById('ratio-rank2');
             const r3Input = document.getElementById('ratio-rank3');
-            if (r2Input) r2Input.value = window.state.settings.ratioRank2;
-            if (r3Input) r3Input.value = window.state.settings.ratioRank3;
+            const r1 = window.state.settings.ratioRank1 ?? 0;
+            const r2 = window.state.settings.ratioRank2 ?? 30;
+            const r3 = window.state.settings.ratioRank3 ?? 70;
+            if (r1Input) r1Input.value = r1;
+            if (r2Input) r2Input.value = r2;
+            if (r3Input) r3Input.value = r3;
             updateRatioSumDisplay();
+            updateMatchRankLabels();
+        }
+
+        function openRatioSettingsModal() {
+            syncRatioUI();
+            const modal = document.getElementById('ratio-settings-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeRatioSettingsModal() {
+            const active = document.activeElement;
+            if (active && active.closest && active.closest('#ratio-settings-modal') && typeof active.blur === 'function') {
+                active.blur();
+            }
+            const modal = document.getElementById('ratio-settings-modal');
+            if (modal) modal.classList.add('hidden');
+            syncRatioUI();
+        }
+
+        function openRuleSettingsModal() {
+            syncRuleUI();
+            const modal = document.getElementById('rule-settings-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeRuleSettingsModal() {
+            const active = document.activeElement;
+            if (active && active.closest && active.closest('#rule-settings-modal') && typeof active.blur === 'function') {
+                active.blur();
+            }
+            const modal = document.getElementById('rule-settings-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function updateRuleSignButtonUI(rank, sign) {
+            const signBtn = document.getElementById(`rule-rank${rank}-sign`);
+            const amountInput = document.getElementById(`rule-rank${rank}-amount`);
+            const isNegative = sign < 0;
+
+            if (signBtn) {
+                signBtn.dataset.sign = isNegative ? '-1' : '1';
+                signBtn.textContent = isNegative ? '-' : '+';
+                signBtn.classList.toggle('bg-rose-500/15', isNegative);
+                signBtn.classList.toggle('text-rose-400', isNegative);
+                signBtn.classList.toggle('hover:bg-rose-500/25', isNegative);
+                signBtn.classList.toggle('bg-emerald-500/15', !isNegative);
+                signBtn.classList.toggle('text-emerald-400', !isNegative);
+                signBtn.classList.toggle('hover:bg-emerald-500/25', !isNegative);
+            }
+
+            if (amountInput) {
+                amountInput.classList.toggle('text-rose-400', isNegative);
+                amountInput.classList.toggle('text-emerald-400', !isNegative);
+            }
+        }
+
+        function updateRuleRankRowState(rank, enabled) {
+            const cardEl = document.getElementById(`rule-rank${rank}-card`);
+            const fieldsEl = document.getElementById(`rule-rank${rank}-fields`);
+            const statusEl = document.getElementById(`rule-rank${rank}-status`);
+            const targetInput = document.getElementById(`rule-rank${rank}-target`);
+            const signBtn = document.getElementById(`rule-rank${rank}-sign`);
+            const amountInput = document.getElementById(`rule-rank${rank}-amount`);
+
+            if (cardEl) {
+                cardEl.classList.toggle('border-slate-700', enabled);
+                cardEl.classList.toggle('border-slate-800/80', !enabled);
+            }
+
+            if (fieldsEl) {
+                fieldsEl.classList.toggle('opacity-40', !enabled);
+                fieldsEl.classList.toggle('pointer-events-none', !enabled);
+                fieldsEl.classList.toggle('select-none', !enabled);
+            }
+
+            if (statusEl) {
+                statusEl.textContent = enabled ? '사용' : '미사용';
+                statusEl.classList.toggle('text-emerald-400', enabled);
+                statusEl.classList.toggle('text-slate-500', !enabled);
+            }
+
+            if (targetInput) targetInput.disabled = !enabled;
+            if (signBtn) signBtn.disabled = !enabled;
+            if (amountInput) amountInput.disabled = !enabled;
+        }
+
+        function toggleRuleSign(rank) {
+            const enabledInput = document.getElementById(`rule-rank${rank}-enabled`);
+            if (enabledInput && !enabledInput.checked) return;
+
+            const signBtn = document.getElementById(`rule-rank${rank}-sign`);
+            if (!signBtn) return;
+
+            const nextSign = signBtn.dataset.sign === '-1' ? 1 : -1;
+            updateRuleSignButtonUI(rank, nextSign);
+            handleRuleInput();
         }
 
         function syncRuleUI() {
-            const promoInput = document.getElementById('step-promo');
-            const relegInput = document.getElementById('step-releg');
-            const targetWinInput = document.getElementById('target-win-stack');
-            const targetLossInput = document.getElementById('target-loss-stack');
+            if (typeof window.normalizeSettings === 'function') {
+                window.state.settings = window.normalizeSettings(window.state.settings);
+            }
+            const s = window.state.settings || {};
+            const rankDefaults = {
+                1: { enabled: true, target: 2, delta: 20, defaultSign: 1 },
+                2: { enabled: false, target: 2, delta: -10, defaultSign: -1 },
+                3: { enabled: true, target: 2, delta: -20, defaultSign: -1 }
+            };
 
-            const s = window.state.settings;
-            if (promoInput) promoInput.value = s.stepPromo || 20;
-            if (relegInput) relegInput.value = s.stepReleg || 20;
-            if (targetWinInput) targetWinInput.value = s.targetWinStack || 2;
-            if (targetLossInput) targetLossInput.value = s.targetLossStack || 2;
+            [1, 2, 3].forEach(rank => {
+                const def = rankDefaults[rank];
+                const enabled = typeof s[`rank${rank}Enabled`] === 'boolean' ? s[`rank${rank}Enabled`] : def.enabled;
+                const target = Number.isFinite(Number(s[`rank${rank}TargetStack`])) ? Number(s[`rank${rank}TargetStack`]) : def.target;
+                const delta = Number.isFinite(Number(s[`rank${rank}DeltaDama`])) ? Number(s[`rank${rank}DeltaDama`]) : def.delta;
+
+                const enabledInput = document.getElementById(`rule-rank${rank}-enabled`);
+                const targetInput = document.getElementById(`rule-rank${rank}-target`);
+                const signBtn = document.getElementById(`rule-rank${rank}-sign`);
+                const amountInput = document.getElementById(`rule-rank${rank}-amount`);
+
+                const currentSign = signBtn && signBtn.dataset.sign === '-1'
+                    ? -1
+                    : (signBtn && signBtn.dataset.sign === '1' ? 1 : def.defaultSign);
+                const sign = delta < 0 ? -1 : (delta > 0 ? 1 : currentSign);
+
+                if (enabledInput) enabledInput.checked = enabled;
+                if (targetInput) targetInput.value = target;
+                if (amountInput) amountInput.value = Math.abs(delta);
+
+                updateRuleSignButtonUI(rank, sign);
+                updateRuleRankRowState(rank, enabled);
+            });
 
             updateRuleDescriptionText();
         }
 
         function handleRuleInput() {
-            const promoInput = document.getElementById('step-promo');
-            const relegInput = document.getElementById('step-releg');
-            const targetWinInput = document.getElementById('target-win-stack');
-            const targetLossInput = document.getElementById('target-loss-stack');
+            if (!window.state.settings) window.state.settings = {};
 
-            let pVal = parseInt(promoInput.value) || 20;
-            let rVal = parseInt(relegInput.value) || 20;
-            let twVal = parseInt(targetWinInput.value) || 2;
-            let tlVal = parseInt(targetLossInput.value) || 2;
+            const rankDefaults = {
+                1: { target: 2, amount: 20, defaultSign: 1 },
+                2: { target: 2, amount: 10, defaultSign: -1 },
+                3: { target: 2, amount: 20, defaultSign: -1 }
+            };
 
-            pVal = Math.min(100, Math.max(5, pVal));
-            rVal = Math.min(100, Math.max(5, rVal));
-            twVal = Math.min(10, Math.max(1, twVal));
-            tlVal = Math.min(10, Math.max(1, tlVal));
+            [1, 2, 3].forEach(rank => {
+                const def = rankDefaults[rank];
+                const enabledInput = document.getElementById(`rule-rank${rank}-enabled`);
+                const targetInput = document.getElementById(`rule-rank${rank}-target`);
+                const signBtn = document.getElementById(`rule-rank${rank}-sign`);
+                const amountInput = document.getElementById(`rule-rank${rank}-amount`);
 
-            promoInput.value = pVal;
-            relegInput.value = rVal;
-            targetWinInput.value = twVal;
-            targetLossInput.value = tlVal;
+                const enabled = enabledInput ? Boolean(enabledInput.checked) : (rank !== 2);
 
-            window.state.settings.stepPromo = pVal;
-            window.state.settings.stepReleg = rVal;
-            window.state.settings.targetWinStack = twVal;
-            window.state.settings.targetLossStack = tlVal;
+                let targetVal = targetInput ? parseInt(targetInput.value, 10) : def.target;
+                if (Number.isNaN(targetVal)) targetVal = def.target;
+                targetVal = Math.min(10, Math.max(1, targetVal));
+
+                let sign = signBtn && signBtn.dataset.sign === '-1'
+                    ? -1
+                    : (signBtn && signBtn.dataset.sign === '1' ? 1 : def.defaultSign);
+
+                let rawAmount = amountInput ? parseInt(amountInput.value, 10) : def.amount;
+                if (Number.isNaN(rawAmount)) rawAmount = def.amount;
+                if (rawAmount < 0) {
+                    sign = -1;
+                    rawAmount = Math.abs(rawAmount);
+                }
+
+                const amountVal = Math.min(100, Math.max(0, rawAmount));
+                const signedDelta = amountVal === 0 ? 0 : sign * amountVal;
+
+                if (targetInput) targetInput.value = targetVal;
+                if (amountInput) amountInput.value = amountVal;
+
+                updateRuleSignButtonUI(rank, sign);
+                updateRuleRankRowState(rank, enabled);
+
+                window.state.settings[`rank${rank}Enabled`] = enabled;
+                window.state.settings[`rank${rank}TargetStack`] = targetVal;
+                window.state.settings[`rank${rank}DeltaDama`] = signedDelta;
+            });
+
+            window.state.settings.stepPromo = Math.abs(window.state.settings.rank1DeltaDama);
+            window.state.settings.stepReleg = Math.abs(window.state.settings.rank3DeltaDama);
+            window.state.settings.targetWinStack = window.state.settings.rank1TargetStack;
+            window.state.settings.targetLossStack = window.state.settings.rank3TargetStack;
 
             window.saveState();
             updateRuleDescriptionText();
@@ -890,51 +1335,122 @@
         }
 
         function updateRuleDescriptionText() {
-            const s = window.state.settings;
+            const s = window.state.settings || {};
 
             const pEl = document.getElementById('text-promo-val');
             const rEl = document.getElementById('text-releg-val');
             const twEl = document.getElementById('text-win-target');
             const tlEl = document.getElementById('text-loss-target');
 
-            if (pEl) pEl.textContent = `+${s.stepPromo}`;
-            if (rEl) rEl.textContent = `-${s.stepReleg}`;
-            if (twEl) twEl.textContent = `${s.targetWinStack}연속`;
-            if (tlEl) tlEl.textContent = `${s.targetLossStack}연속`;
+            const rank1Delta = Number.isFinite(Number(s.rank1DeltaDama)) ? Number(s.rank1DeltaDama) : (s.stepPromo || 20);
+            const rank3Delta = Number.isFinite(Number(s.rank3DeltaDama)) ? Number(s.rank3DeltaDama) : -(s.stepReleg || 20);
+            const rank1Target = Number.isFinite(Number(s.rank1TargetStack)) ? Number(s.rank1TargetStack) : (s.targetWinStack || 2);
+            const rank3Target = Number.isFinite(Number(s.rank3TargetStack)) ? Number(s.rank3TargetStack) : (s.targetLossStack || 2);
+
+            if (pEl) pEl.textContent = `${rank1Delta >= 0 ? '+' : ''}${rank1Delta}`;
+            if (rEl) rEl.textContent = `${rank3Delta >= 0 ? '+' : ''}${rank3Delta}`;
+            if (twEl) twEl.textContent = `${rank1Target}연속`;
+            if (tlEl) tlEl.textContent = `${rank3Target}연속`;
         }
 
-        function handleRatioInput(changed) {
+        function handleRatioInput() {
+            updateRatioSumDisplay();
+        }
+
+        function updateRatioSumDisplay() {
+            const r1Input = document.getElementById('ratio-rank1');
             const r2Input = document.getElementById('ratio-rank2');
             const r3Input = document.getElementById('ratio-rank3');
 
-            let r2 = parseInt(r2Input.value) || 0;
-            let r3 = parseInt(r3Input.value) || 0;
+            const r1 = r1Input && r1Input.value.trim() !== '' ? Number(r1Input.value) : 0;
+            const r2 = r2Input && r2Input.value.trim() !== '' ? Number(r2Input.value) : 0;
+            const r3 = r3Input && r3Input.value.trim() !== '' ? Number(r3Input.value) : 0;
 
-            if (changed === 'rank2') {
-                r2 = Math.min(100, Math.max(0, r2));
-                r3 = 100 - r2;
-                r3Input.value = r3;
-            } else {
-                r3 = Math.min(100, Math.max(0, r3));
-                r2 = 100 - r3;
-                r2Input.value = r2;
+            const isNumericValid = Number.isFinite(r1) && Number.isFinite(r2) && Number.isFinite(r3) &&
+                Number.isInteger(r1) && Number.isInteger(r2) && Number.isInteger(r3) &&
+                r1 >= 0 && r2 >= 0 && r3 >= 0 && r1 <= 100 && r2 <= 100 && r3 <= 100;
+            const sum = (Number.isFinite(r1) ? r1 : 0) + (Number.isFinite(r2) ? r2 : 0) + (Number.isFinite(r3) ? r3 : 0);
+            const isValid = isNumericValid && sum === 100;
+
+            const sumEl = document.getElementById('ratio-sum-display');
+            const warnEl = document.getElementById('ratio-sum-warning');
+            const applyBtn = document.getElementById('ratio-apply-btn');
+
+            if (sumEl) {
+                sumEl.textContent = `${sum}%`;
+                sumEl.classList.toggle('text-emerald-400', isValid);
+                sumEl.classList.toggle('text-rose-400', !isValid);
+            }
+            if (warnEl) {
+                if (isValid) {
+                    warnEl.classList.add('hidden');
+                } else {
+                    warnEl.textContent = !isNumericValid
+                        ? '각 지분율은 0~100 사이의 정수로 입력해주세요.'
+                        : '세 지분율의 합계가 정확히 100%가 되어야 적용됩니다.';
+                    warnEl.classList.remove('hidden');
+                }
+            }
+            if (applyBtn) {
+                applyBtn.classList.toggle('bg-emerald-600', isValid);
+                applyBtn.classList.toggle('hover:bg-emerald-500', isValid);
+                applyBtn.classList.toggle('text-white', isValid);
+                applyBtn.classList.toggle('bg-slate-700', !isValid);
+                applyBtn.classList.toggle('hover:bg-slate-600', !isValid);
+                applyBtn.classList.toggle('text-slate-300', !isValid);
+            }
+        }
+
+        function applyRatioSettings() {
+            const r1Input = document.getElementById('ratio-rank1');
+            const r2Input = document.getElementById('ratio-rank2');
+            const r3Input = document.getElementById('ratio-rank3');
+
+            const r1 = r1Input && r1Input.value.trim() !== '' ? Number(r1Input.value) : 0;
+            const r2 = r2Input && r2Input.value.trim() !== '' ? Number(r2Input.value) : 0;
+            const r3 = r3Input && r3Input.value.trim() !== '' ? Number(r3Input.value) : 0;
+
+            const isNumericValid = Number.isFinite(r1) && Number.isFinite(r2) && Number.isFinite(r3) &&
+                Number.isInteger(r1) && Number.isInteger(r2) && Number.isInteger(r3) &&
+                r1 >= 0 && r2 >= 0 && r3 >= 0 && r1 <= 100 && r2 <= 100 && r3 <= 100;
+
+            if (!isNumericValid) {
+                showModal('지분율 입력 오류', '1등, 2등, 3등 지분율은 0 ~ 100 사이의 정수로 입력해주세요.');
+                return;
             }
 
+            const sum = r1 + r2 + r3;
+            if (sum !== 100) {
+                showModal('지분율 합계 오류', `현재 입력된 지분율의 합계는 ${sum}%입니다.\n1등·2등·3등 지분율의 합계가 정확히 100%가 되도록 맞춰주세요.`);
+                return;
+            }
+
+            window.state.settings.ratioRank1 = r1;
             window.state.settings.ratioRank2 = r2;
             window.state.settings.ratioRank3 = r3;
             window.saveState();
 
-            updateRatioSumDisplay();
+            closeRatioSettingsModal();
             autoCalculateIfReady();
         }
 
-        function updateRatioSumDisplay() {
-            const r2 = window.state.settings.ratioRank2;
-            const r3 = window.state.settings.ratioRank3;
-            const sumEl = document.getElementById('ratio-sum-display');
-            if (sumEl) {
-                sumEl.textContent = `${r2 + r3}%`;
-            }
+        function updateMatchRankLabels() {
+            const container = document.getElementById('game-matches-container');
+            if (!container) return;
+
+            const r1Ratio = window.state.settings.ratioRank1 ?? 0;
+            const r2Ratio = window.state.settings.ratioRank2 ?? 30;
+            const r3Ratio = window.state.settings.ratioRank3 ?? 70;
+
+            container.querySelectorAll('.rank1-ratio-label').forEach(el => {
+                el.textContent = `1등 (${r1Ratio}%)`;
+            });
+            container.querySelectorAll('.rank2-ratio-label').forEach(el => {
+                el.textContent = `2등 (${r2Ratio}%)`;
+            });
+            container.querySelectorAll('.rank3-ratio-label').forEach(el => {
+                el.textContent = `3등 (${r3Ratio}%)`;
+            });
         }
 
         function setTodayDate() {
@@ -968,24 +1484,40 @@
             if (!container) return;
 
             container.innerHTML = '';
-            const s = window.state.settings;
+            const rules = getRankRuleConfigs(window.state.settings);
 
             window.state.players.forEach(player => {
                 let badgeHTML = '';
-                const winNeeded = s.targetWinStack || 2;
-                const lossNeeded = s.targetLossStack || 2;
+                const stackEntries = [
+                    { rank: 1, stack: Number.isFinite(Number(player.winStack)) ? Math.max(0, Math.trunc(Number(player.winStack))) : 0 },
+                    { rank: 2, stack: Number.isFinite(Number(player.midStack)) ? Math.max(0, Math.trunc(Number(player.midStack))) : 0 },
+                    { rank: 3, stack: Number.isFinite(Number(player.lossStack)) ? Math.max(0, Math.trunc(Number(player.lossStack))) : 0 }
+                ];
 
-                if (player.winStack > 0) {
-                    const isNextPromo = player.winStack + 1 >= winNeeded;
-                    const textMsg = isNextPromo ? '다음 판 승급' : `${winNeeded}연승 시 승급`;
-                    badgeHTML = `<span class="inline-flex items-center gap-1 bg-orange-500/20 text-orange-400 border border-orange-500/40 text-xs px-2.5 py-1 rounded-full font-bold">
-                        <i class="fa-solid fa-fire text-orange-500"></i> [+] ${player.winStack}승 중 (${textMsg})
-                    </span>`;
-                } else if (player.lossStack > 0) {
-                    const isNextReleg = player.lossStack + 1 >= lossNeeded;
-                    const textMsg = isNextReleg ? '다음 판 강등' : `${lossNeeded}연패 시 강등`;
-                    badgeHTML = `<span class="inline-flex items-center gap-1 bg-blue-500/20 text-blue-400 border border-blue-500/40 text-xs px-2.5 py-1 rounded-full font-bold">
-                        <i class="fa-solid fa-arrow-down text-blue-500"></i> [-] ${player.lossStack}패 중 (${textMsg})
+                const activeEntry = stackEntries.find(entry => {
+                    const rule = rules[entry.rank];
+                    return entry.stack > 0 && rule && rule.enabled && rule.deltaDama !== 0;
+                });
+
+                if (activeEntry) {
+                    const rule = rules[activeEntry.rank];
+                    const isPromo = rule.deltaDama > 0;
+                    const deltaText = isPromo ? `+${rule.deltaDama}` : `${rule.deltaDama}`;
+                    const actionLabel = isPromo ? '승급' : '강등';
+                    const isNextTrigger = activeEntry.stack + 1 >= rule.targetStack;
+                    const conditionMsg = isNextTrigger
+                        ? `다음 판 ${deltaText} ${actionLabel}`
+                        : `${rule.targetStack}연속 시 ${deltaText} ${actionLabel}`;
+
+                    const badgeStyle = isPromo
+                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                        : 'bg-rose-500/20 text-rose-300 border border-rose-500/40';
+                    const iconClass = isPromo
+                        ? 'fa-solid fa-arrow-up text-emerald-400'
+                        : 'fa-solid fa-arrow-down text-rose-400';
+
+                    badgeHTML = `<span class="inline-flex items-center gap-1 ${badgeStyle} text-[11px] px-2 py-0.5 rounded-full font-bold whitespace-nowrap">
+                        <i class="${iconClass}"></i> ${activeEntry.rank}등 ${activeEntry.stack}연속 중 (${conditionMsg})
                     </span>`;
                 } else {
                     badgeHTML = `<span class="inline-flex items-center gap-1 bg-slate-800 text-slate-400 border border-slate-700 text-xs px-2.5 py-1 rounded-full font-medium">
@@ -994,9 +1526,9 @@
                 }
 
                 const cardHTML = `
-                    <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl shadow-lg flex items-center justify-between">
-                        <div class="space-y-1">
-                            <div class="flex items-center gap-2">
+                    <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl shadow-lg flex items-center justify-between gap-2">
+                        <div class="space-y-1 min-w-0">
+                            <div class="flex items-center flex-wrap gap-1.5">
                                 <span class="font-black text-lg text-white">${player.name}</span>
                                 ${badgeHTML}
                             </div>
@@ -1047,8 +1579,9 @@
             const container = document.getElementById('game-matches-container');
             if (!container) return;
 
-            const r2Ratio = window.state.settings.ratioRank2;
-            const r3Ratio = window.state.settings.ratioRank3;
+            const r1Ratio = window.state.settings.ratioRank1 ?? 0;
+            const r2Ratio = window.state.settings.ratioRank2 ?? 30;
+            const r3Ratio = window.state.settings.ratioRank3 ?? 70;
 
             container.innerHTML = '';
 
@@ -1060,21 +1593,21 @@
                         </div>
                         <div class="grid grid-cols-3 gap-2">
                             <div>
-                                <label class="block text-[10px] text-slate-400 mb-0.5">1등 (0%)</label>
+                                <label class="rank1-ratio-label block text-[10px] text-slate-400 mb-0.5">1등 (${r1Ratio}%)</label>
                                 <select id="match-${i}-rank-1" onchange="handleRankChange(${i}, 1)" class="rank-select w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-emerald-300 font-bold focus:outline-none focus:border-emerald-500">
                                     <option value="">선택</option>
                                     ${window.state.players.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-[10px] text-slate-400 mb-0.5">2등 (${r2Ratio}%)</label>
+                                <label class="rank2-ratio-label block text-[10px] text-slate-400 mb-0.5">2등 (${r2Ratio}%)</label>
                                 <select id="match-${i}-rank-2" onchange="handleRankChange(${i}, 2)" class="rank-select w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-amber-300 font-bold focus:outline-none focus:border-amber-500">
                                     <option value="">선택</option>
                                     ${window.state.players.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-[10px] text-slate-400 mb-0.5">3등 (${r3Ratio}%)</label>
+                                <label class="rank3-ratio-label block text-[10px] text-slate-400 mb-0.5">3등 (${r3Ratio}%)</label>
                                 <select id="match-${i}-rank-3" onchange="handleRankChange(${i}, 3)" class="rank-select w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-rose-300 font-bold focus:outline-none focus:border-rose-500">
                                     <option value="">선택</option>
                                     ${window.state.players.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}
@@ -1187,20 +1720,25 @@
             const matches = validateMatchSelections(gameCount);
             if (!matches) return;
 
-            const r2RatioDecimal = window.state.settings.ratioRank2 / 100;
-            const r3RatioDecimal = window.state.settings.ratioRank3 / 100;
+            const r1Ratio = window.state.settings.ratioRank1 ?? 0;
+            const r2Ratio = window.state.settings.ratioRank2 ?? 30;
+            const r3Ratio = window.state.settings.ratioRank3 ?? 70;
+
+            const r1RatioDecimal = r1Ratio / 100;
+            const r2RatioDecimal = r2Ratio / 100;
+            const r3RatioDecimal = r3Ratio / 100;
 
             const playerShares = { '창대': 0, '준수': 0, '성준': 0 };
 
             matches.forEach(m => {
-                playerShares[m.rank1] += 0;
+                playerShares[m.rank1] += r1RatioDecimal;
                 playerShares[m.rank2] += r2RatioDecimal;
                 playerShares[m.rank3] += r3RatioDecimal;
             });
 
             const ratioLabel = document.getElementById('preview-ratio-label');
             if (ratioLabel) {
-                ratioLabel.innerHTML = `<i class="fa-solid fa-receipt"></i> 정산 비율 (1등:0% / 2등:${window.state.settings.ratioRank2}% / 3등:${window.state.settings.ratioRank3}%)`;
+                ratioLabel.innerHTML = `<i class="fa-solid fa-receipt"></i> 정산 비율 (1등:${r1Ratio}% / 2등:${r2Ratio}% / 3등:${r3Ratio}%)`;
             }
 
             const previewList = document.getElementById('preview-list');
@@ -1235,6 +1773,131 @@
             if (!silent) document.getElementById('preview-card').scrollIntoView({ behavior: 'smooth' });
         }
 
+        function getRankRuleConfigs(rawSettings) {
+            const s = typeof window.normalizeSettings === 'function'
+                ? window.normalizeSettings(rawSettings)
+                : (rawSettings || {});
+
+            return {
+                1: {
+                    enabled: typeof s.rank1Enabled === 'boolean' ? s.rank1Enabled : true,
+                    targetStack: Number.isFinite(Number(s.rank1TargetStack))
+                        ? Math.max(1, Math.trunc(Number(s.rank1TargetStack)))
+                        : (Number.isFinite(Number(s.targetWinStack)) ? Math.max(1, Math.trunc(Number(s.targetWinStack))) : 2),
+                    deltaDama: Number.isFinite(Number(s.rank1DeltaDama))
+                        ? Math.trunc(Number(s.rank1DeltaDama))
+                        : (Number.isFinite(Number(s.stepPromo)) ? Math.abs(Math.trunc(Number(s.stepPromo))) : 20)
+                },
+                2: {
+                    enabled: typeof s.rank2Enabled === 'boolean' ? s.rank2Enabled : false,
+                    targetStack: Number.isFinite(Number(s.rank2TargetStack))
+                        ? Math.max(1, Math.trunc(Number(s.rank2TargetStack)))
+                        : 2,
+                    deltaDama: Number.isFinite(Number(s.rank2DeltaDama))
+                        ? Math.trunc(Number(s.rank2DeltaDama))
+                        : -10
+                },
+                3: {
+                    enabled: typeof s.rank3Enabled === 'boolean' ? s.rank3Enabled : true,
+                    targetStack: Number.isFinite(Number(s.rank3TargetStack))
+                        ? Math.max(1, Math.trunc(Number(s.rank3TargetStack)))
+                        : (Number.isFinite(Number(s.targetLossStack)) ? Math.max(1, Math.trunc(Number(s.targetLossStack))) : 2),
+                    deltaDama: Number.isFinite(Number(s.rank3DeltaDama))
+                        ? Math.trunc(Number(s.rank3DeltaDama))
+                        : -(Number.isFinite(Number(s.stepReleg)) ? Math.abs(Math.trunc(Number(s.stepReleg))) : 20)
+                }
+            };
+        }
+
+        function ensurePlayerStacks(players) {
+            if (!Array.isArray(players)) return;
+            players.forEach(p => {
+                if (!p || typeof p !== 'object') return;
+                p.winStack = Number.isFinite(Number(p.winStack)) ? Math.max(0, Math.trunc(Number(p.winStack))) : 0;
+                p.midStack = Number.isFinite(Number(p.midStack)) ? Math.max(0, Math.trunc(Number(p.midStack))) : 0;
+                p.lossStack = Number.isFinite(Number(p.lossStack)) ? Math.max(0, Math.trunc(Number(p.lossStack))) : 0;
+            });
+        }
+
+        function applyMatchesWithRules(players, matches, rawSettings) {
+            ensurePlayerStacks(players);
+            const rules = getRankRuleConfigs(rawSettings);
+            const matchList = toArraySafe(matches);
+            const detailedMatches = [];
+            const winsToday = {};
+
+            players.forEach(p => {
+                winsToday[p.id] = 0;
+            });
+
+            matchList.forEach(match => {
+                if (!match) return;
+                if (match.rank1) {
+                    winsToday[match.rank1] = (winsToday[match.rank1] || 0) + 1;
+                }
+
+                const matchEvents = [];
+
+                players.forEach(p => {
+                    p.winStack = Number.isFinite(Number(p.winStack)) ? Math.max(0, Math.trunc(Number(p.winStack))) : 0;
+                    p.midStack = Number.isFinite(Number(p.midStack)) ? Math.max(0, Math.trunc(Number(p.midStack))) : 0;
+                    p.lossStack = Number.isFinite(Number(p.lossStack)) ? Math.max(0, Math.trunc(Number(p.lossStack))) : 0;
+
+                    let rank = 0;
+                    let stackKey = null;
+                    let changeType = 'none';
+                    let deltaDama = 0;
+
+                    if (p.id === match.rank1) {
+                        rank = 1;
+                        stackKey = 'winStack';
+                        p.winStack += 1;
+                        p.midStack = 0;
+                        p.lossStack = 0;
+                    } else if (p.id === match.rank2) {
+                        rank = 2;
+                        stackKey = 'midStack';
+                        p.midStack += 1;
+                        p.winStack = 0;
+                        p.lossStack = 0;
+                    } else if (p.id === match.rank3) {
+                        rank = 3;
+                        stackKey = 'lossStack';
+                        p.lossStack += 1;
+                        p.winStack = 0;
+                        p.midStack = 0;
+                    }
+
+                    if (rank > 0 && stackKey) {
+                        const rule = rules[rank];
+                        if (rule && rule.enabled && p[stackKey] >= rule.targetStack && rule.deltaDama !== 0) {
+                            p.dama = (Number.isFinite(Number(p.dama)) ? Number(p.dama) : 0) + rule.deltaDama;
+                            p[stackKey] = 0;
+                            deltaDama = rule.deltaDama;
+                            changeType = deltaDama > 0 ? 'promoted' : 'relegated';
+                        }
+                    }
+
+                    matchEvents.push({
+                        playerId: p.id,
+                        name: p.name,
+                        currentDama: p.dama,
+                        changeType: changeType,
+                        deltaDama: deltaDama
+                    });
+                });
+
+                detailedMatches.push({
+                    rank1: match.rank1,
+                    rank2: match.rank2,
+                    rank3: match.rank3,
+                    playerStates: matchEvents
+                });
+            });
+
+            return { detailedMatches, winsToday };
+        }
+
         function submitGameSession() {
             const dateVal = document.getElementById('game-date').value;
             const gameCount = parseInt(document.getElementById('game-count').value) || 1;
@@ -1253,88 +1916,47 @@
                 return;
             }
 
-            const r2RatioDecimal = window.state.settings.ratioRank2 / 100;
-            const r3RatioDecimal = window.state.settings.ratioRank3 / 100;
+            const r1Ratio = window.state.settings.ratioRank1 ?? 0;
+            const r2Ratio = window.state.settings.ratioRank2 ?? 30;
+            const r3Ratio = window.state.settings.ratioRank3 ?? 70;
 
-            const playerShares = { '창대': 0, '준수': 0, '성준': 0 };
-            const playerWinsToday = { '창대': 0, '준수': 0, '성준': 0 };
+            const r1RatioDecimal = r1Ratio / 100;
+            const r2RatioDecimal = r2Ratio / 100;
+            const r3RatioDecimal = r3Ratio / 100;
+
+            const playerShares = {};
+            window.state.players.forEach(p => {
+                playerShares[p.id] = 0;
+            });
 
             matches.forEach(m => {
-                playerShares[m.rank1] += 0;
-                playerShares[m.rank2] += r2RatioDecimal;
-                playerShares[m.rank3] += r3RatioDecimal;
-                playerWinsToday[m.rank1] += 1;
+                if (m.rank1 in playerShares) playerShares[m.rank1] += r1RatioDecimal;
+                if (m.rank2 in playerShares) playerShares[m.rank2] += r2RatioDecimal;
+                if (m.rank3 in playerShares) playerShares[m.rank3] += r3RatioDecimal;
             });
 
             const paidToday = {};
             window.state.players.forEach(p => {
-                const shareSum = playerShares[p.id];
+                const shareSum = playerShares[p.id] || 0;
                 const rawAmount = totalCost * (shareSum / gameCount);
                 paidToday[p.id] = Math.floor(rawAmount / 10) * 10;
             });
 
             // Save player state snapshot before applying this session's match results
             const playersBeforeSession = JSON.parse(JSON.stringify(window.state.players));
+            ensurePlayerStacks(playersBeforeSession);
 
             const updatedPlayers = JSON.parse(JSON.stringify(window.state.players));
-            const detailedMatchResults = [];
-
-            const stepPromo = window.state.settings.stepPromo || 20;
-            const stepReleg = window.state.settings.stepReleg || 20;
-            const targetWinStack = window.state.settings.targetWinStack || 2;
-            const targetLossStack = window.state.settings.targetLossStack || 2;
-
-            matches.forEach((match, index) => {
-                const matchEvents = [];
-
-                updatedPlayers.forEach(p => {
-                    let changeType = 'none';
-                    let deltaDama = 0;
-
-                    if (p.id === match.rank1) {
-                        p.winStack += 1;
-                        p.lossStack = 0;
-                        if (p.winStack >= targetWinStack) {
-                            p.dama += stepPromo;
-                            p.winStack = 0;
-                            changeType = 'promoted';
-                            deltaDama = stepPromo;
-                        }
-                    } else if (p.id === match.rank2) {
-                        p.winStack = 0;
-                        p.lossStack = 0;
-                    } else if (p.id === match.rank3) {
-                        p.lossStack += 1;
-                        p.winStack = 0;
-                        if (p.lossStack >= targetLossStack) {
-                            p.dama -= stepReleg;
-                            p.lossStack = 0;
-                            changeType = 'relegated';
-                            deltaDama = -stepReleg;
-                        }
-                    }
-
-                    matchEvents.push({
-                        playerId: p.id,
-                        name: p.name,
-                        currentDama: p.dama,
-                        changeType: changeType,
-                        deltaDama: deltaDama
-                    });
-                });
-
-                detailedMatchResults.push({
-                    rank1: match.rank1,
-                    rank2: match.rank2,
-                    rank3: match.rank3,
-                    playerStates: matchEvents
-                });
-            });
+            const { detailedMatches: detailedMatchResults, winsToday: playerWinsToday } = applyMatchesWithRules(
+                updatedPlayers,
+                matches,
+                window.state.settings
+            );
 
             updatedPlayers.forEach(p => {
-                p.totalWins += playerWinsToday[p.id];
-                p.totalGames += gameCount;
-                p.totalPaid += paidToday[p.id];
+                p.totalWins = (Number(p.totalWins) || 0) + (playerWinsToday[p.id] || 0);
+                p.totalGames = (Number(p.totalGames) || 0) + gameCount;
+                p.totalPaid = (Number(p.totalPaid) || 0) + (paidToday[p.id] || 0);
             });
 
             window.state.players = updatedPlayers;
@@ -1344,7 +1966,7 @@
                 date: dateVal,
                 gameCount: gameCount,
                 totalCost: totalCost,
-                ratios: { r2: window.state.settings.ratioRank2, r3: window.state.settings.ratioRank3 },
+                ratios: { r1: r1Ratio, r2: r2Ratio, r3: r3Ratio },
                 matches: matches,
                 detailedMatches: detailedMatchResults,
                 paidToday: paidToday,
@@ -1507,27 +2129,37 @@
                 window.state.history.forEach(item => {
                     let matchesSummary = '';
 
-                    if (item.detailedMatches && item.detailedMatches.length > 0) {
-                        matchesSummary = item.detailedMatches.map((m, idx) => {
+                    const detailedMatchList = toArraySafe(item.detailedMatches);
+                    if (detailedMatchList.length > 0) {
+                        matchesSummary = detailedMatchList.map((m, idx) => {
+                            const states = toArraySafe(m && m.playerStates);
                             const getDamaText = (pId) => {
-                                const st = m.playerStates.find(s => s.playerId === pId);
+                                const st = states.find(s => s && (s.playerId === pId || s.name === pId));
                                 if (!st) return '';
+                                const rawDelta = Number(st.deltaDama);
+                                const hasNumericDelta = st.deltaDama !== undefined && st.deltaDama !== null && st.deltaDama !== '' && Number.isFinite(rawDelta);
                                 let tag = '';
-                                if (st.changeType === 'promoted') {
-                                    tag = `<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[9px] px-1 py-0.2 rounded font-bold ml-1">▲ +${st.deltaDama || 20} 승급</span>`;
-                                } else if (st.changeType === 'relegated') {
-                                    tag = `<span class="bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[9px] px-1 py-0.2 rounded font-bold ml-1">▼ ${st.deltaDama || -20} 강등</span>`;
+                                if (hasNumericDelta && rawDelta !== 0) {
+                                    if (rawDelta > 0) {
+                                        tag = `<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[9px] px-1 py-0.5 rounded font-bold ml-1 whitespace-nowrap">▲ +${rawDelta} 승급</span>`;
+                                    } else {
+                                        tag = `<span class="bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[9px] px-1 py-0.5 rounded font-bold ml-1 whitespace-nowrap">▼ ${rawDelta} 강등</span>`;
+                                    }
+                                } else if (!hasNumericDelta && st.changeType === 'promoted') {
+                                    tag = `<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[9px] px-1 py-0.5 rounded font-bold ml-1 whitespace-nowrap">▲ 승급</span>`;
+                                } else if (!hasNumericDelta && st.changeType === 'relegated') {
+                                    tag = `<span class="bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[9px] px-1 py-0.5 rounded font-bold ml-1 whitespace-nowrap">▼ 강등</span>`;
                                 }
                                 return `<span class="text-[10px] text-slate-400 font-normal">(${st.currentDama})</span>${tag}`;
                             };
 
                             return `
                                 <div class="text-[11px] text-slate-300 py-1 border-b border-slate-800/60 last:border-0 space-y-1">
-                                    <div class="flex items-center justify-between">
+                                    <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                                         <span class="text-slate-500 font-bold">${idx + 1}판:</span>
-                                        <span>🥇<strong class="text-emerald-400">${getplayerName(m.rank1)}</strong> ${getDamaText(m.rank1)}</span>
-                                        <span>🥈<span class="text-amber-300">${getplayerName(m.rank2)}</span> ${getDamaText(m.rank2)}</span>
-                                        <span>🥉<span class="text-rose-400">${getplayerName(m.rank3)}</span> ${getDamaText(m.rank3)}</span>
+                                        <span class="whitespace-nowrap">🥇<strong class="text-emerald-400">${getplayerName(m.rank1)}</strong> ${getDamaText(m.rank1)}</span>
+                                        <span class="whitespace-nowrap">🥈<span class="text-amber-300">${getplayerName(m.rank2)}</span> ${getDamaText(m.rank2)}</span>
+                                        <span class="whitespace-nowrap">🥉<span class="text-rose-400">${getplayerName(m.rank3)}</span> ${getDamaText(m.rank3)}</span>
                                     </div>
                                 </div>
                             `;
@@ -1549,7 +2181,11 @@
                         </span>
                     `).join(' / ');
 
-                    const ratioInfo = item.ratios ? `(2등 ${item.ratios.r2}% / 3등 ${item.ratios.r3}%)` : '';
+                    const ratioInfo = item.ratios
+                        ? (item.ratios.r1 !== undefined && item.ratios.r1 !== null
+                            ? `(1등 ${item.ratios.r1}% / 2등 ${item.ratios.r2}% / 3등 ${item.ratios.r3}%)`
+                            : `(2등 ${item.ratios.r2}% / 3등 ${item.ratios.r3}%)`)
+                        : '';
 
                     const cardHTML = `
                         <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl shadow-md space-y-3 relative">
@@ -1598,9 +2234,10 @@
             if (index === -1) return;
 
             const item = window.state.history[index];
+            const hadPlayersBefore = Boolean(item.playersBefore);
 
             // Restore players to the state before this session was played
-            if (item.playersBefore) {
+            if (hadPlayersBefore) {
                 window.state.players = JSON.parse(JSON.stringify(item.playersBefore));
             } else {
                 window.state.players.forEach(p => {
@@ -1624,6 +2261,7 @@
                     }
                 });
             }
+            ensurePlayerStacks(window.state.players);
 
             window.state.history.splice(index, 1);
 
@@ -1631,67 +2269,29 @@
             // re-apply them in chronological order so subsequent games' promotion/relegation stacks and damas remain accurate.
             if (index > 0) {
                 const newerItems = window.state.history.slice(0, index).reverse();
-                const stepPromo = window.state.settings.stepPromo || 20;
-                const stepReleg = window.state.settings.stepReleg || 20;
-                const targetWinStack = window.state.settings.targetWinStack || 2;
-                const targetLossStack = window.state.settings.targetLossStack || 2;
 
                 newerItems.forEach(newerItem => {
                     newerItem.playersBefore = JSON.parse(JSON.stringify(window.state.players));
-                    const updatedPlayers = window.state.players;
-                    const detailedMatchResults = [];
-                    const playerWinsToday = { '창대': 0, '준수': 0, '성준': 0 };
+                    const newerMatches = toArraySafe(newerItem.matches);
+                    const { detailedMatches, winsToday } = applyMatchesWithRules(
+                        window.state.players,
+                        newerMatches,
+                        window.state.settings
+                    );
 
-                    newerItem.matches.forEach(match => {
-                        const matchEvents = [];
-                        playerWinsToday[match.rank1] = (playerWinsToday[match.rank1] || 0) + 1;
-
-                        updatedPlayers.forEach(p => {
-                            let changeType = 'none';
-                            let deltaDama = 0;
-
-                            if (p.id === match.rank1) {
-                                p.winStack += 1;
-                                p.lossStack = 0;
-                                if (p.winStack >= targetWinStack) {
-                                    p.dama += stepPromo;
-                                    p.winStack = 0;
-                                    changeType = 'promoted';
-                                    deltaDama = stepPromo;
-                                }
-                            } else if (p.id === match.rank2) {
-                                p.winStack = 0;
-                                p.lossStack = 0;
-                            } else if (p.id === match.rank3) {
-                                p.lossStack += 1;
-                                p.winStack = 0;
-                                if (p.lossStack >= targetLossStack) {
-                                    p.dama -= stepReleg;
-                                    p.lossStack = 0;
-                                    changeType = 'relegated';
-                                    deltaDama = -stepReleg;
-                                }
-                            }
-
-                            matchEvents.push({
-                                playerId: p.id,
-                                name: p.name,
-                                currentDama: p.dama,
-                                changeType: changeType,
-                                deltaDama: deltaDama
-                            });
+                    if (hadPlayersBefore) {
+                        const newerGameCount = Number.isFinite(Number(newerItem.gameCount))
+                            ? Number(newerItem.gameCount)
+                            : newerMatches.length;
+                        window.state.players.forEach(p => {
+                            p.totalWins = (Number(p.totalWins) || 0) + (winsToday[p.id] || 0);
+                            p.totalGames = (Number(p.totalGames) || 0) + newerGameCount;
+                            p.totalPaid = (Number(p.totalPaid) || 0) + (newerItem.paidToday && Number.isFinite(Number(newerItem.paidToday[p.id])) ? Number(newerItem.paidToday[p.id]) : 0);
                         });
+                    }
 
-                        detailedMatchResults.push({
-                            rank1: match.rank1,
-                            rank2: match.rank2,
-                            rank3: match.rank3,
-                            playerStates: matchEvents
-                        });
-                    });
-
-                    newerItem.detailedMatches = detailedMatchResults;
-                    newerItem.winsToday = playerWinsToday;
+                    newerItem.detailedMatches = detailedMatches;
+                    newerItem.winsToday = winsToday;
                 });
             }
 
@@ -1703,13 +2303,23 @@
         function confirmResetAll() {
             showConfirmModal('전체 데이터 초기화', '모든 다마수와 누적 모임 기록을 초기 설정으로 되돌리시겠습니까?\n이 작업은 클라우드 데이터에도 즉시 반영됩니다.', () => {
                 window.state.players = [
-                    { id: '창대', name: '창대', dama: 150, winStack: 0, lossStack: 0, totalWins: 0, totalGames: 0, totalPaid: 0 },
-                    { id: '준수', name: '준수', dama: 240, winStack: 0, lossStack: 0, totalWins: 0, totalGames: 0, totalPaid: 0 },
-                    { id: '성준', name: '성준', dama: 270, winStack: 0, lossStack: 0, totalWins: 0, totalGames: 0, totalPaid: 0 }
+                    { id: '창대', name: '창대', dama: 150, winStack: 0, midStack: 0, lossStack: 0, totalWins: 0, totalGames: 0, totalPaid: 0 },
+                    { id: '준수', name: '준수', dama: 240, winStack: 0, midStack: 0, lossStack: 0, totalWins: 0, totalGames: 0, totalPaid: 0 },
+                    { id: '성준', name: '성준', dama: 270, winStack: 0, midStack: 0, lossStack: 0, totalWins: 0, totalGames: 0, totalPaid: 0 }
                 ];
                 window.state.settings = {
+                    ratioRank1: 0,
                     ratioRank2: 30,
                     ratioRank3: 70,
+                    rank1Enabled: true,
+                    rank1TargetStack: 2,
+                    rank1DeltaDama: 20,
+                    rank2Enabled: false,
+                    rank2TargetStack: 2,
+                    rank2DeltaDama: -10,
+                    rank3Enabled: true,
+                    rank3TargetStack: 2,
+                    rank3DeltaDama: -20,
                     stepPromo: 20,
                     stepReleg: 20,
                     targetWinStack: 2,
@@ -1785,7 +2395,7 @@
             };
         }
 
-        function showConfirmModal(title, message, onConfirm) {
+        function showConfirmModal(title, message, onConfirm, confirmText = '삭제/초기화') {
             const modal = document.getElementById('custom-modal');
             document.getElementById('modal-title').textContent = title;
             document.getElementById('modal-message').textContent = message;
@@ -1797,7 +2407,7 @@
                     취소
                 </button>
                 <button id="modal-confirm-btn" class="w-1/2 bg-rose-600 hover:bg-rose-500 text-white font-bold py-2.5 rounded-xl text-sm transition">
-                    삭제/초기화
+                    ${confirmText}
                 </button>
             `;
 
@@ -1811,6 +2421,137 @@
                 modal.classList.add('hidden');
                 if (onConfirm) onConfirm();
             };
+        }
+
+        function exportBackupJson() {
+            try {
+                const backupPayload = {
+                    players: window.state.players || [],
+                    settings: window.state.settings || {},
+                    history: window.state.history || []
+                };
+
+                const now = new Date();
+                const yyyy = now.getFullYear();
+                const mm = String(now.getMonth() + 1).padStart(2, '0');
+                const dd = String(now.getDate()).padStart(2, '0');
+                const fileName = `당구삼국지_백업_${yyyy}-${mm}-${dd}.json`;
+
+                const jsonString = JSON.stringify(backupPayload, null, 2);
+                const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            } catch (err) {
+                console.error('JSON 백업 다운로드 실패:', err);
+                showModal('백업 오류', 'JSON 백업 파일을 생성하는 중 오류가 발생했습니다.');
+            }
+        }
+
+        function triggerImportBackupJson() {
+            const input = document.getElementById('json-backup-input');
+            if (!input) return;
+            input.value = '';
+            input.click();
+        }
+
+        function handleImportBackupJson(event) {
+            const input = event.target;
+            const file = input.files && input.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                input.value = '';
+
+                let parsed;
+                try {
+                    parsed = JSON.parse(e.target.result);
+                } catch (err) {
+                    console.error('JSON 파싱 오류:', err);
+                    showModal('파일 오류', '올바른 JSON 파일이 아닙니다. 파일 형식을 확인해주세요.');
+                    return;
+                }
+
+                const isValidRoot = parsed && typeof parsed === 'object' && !Array.isArray(parsed);
+                const isValidPlayers = isValidRoot && Array.isArray(parsed.players) && parsed.players.length > 0 &&
+                    parsed.players.every(p => p && typeof p === 'object' && p.id && p.name && Number.isFinite(Number(p.dama)));
+                const isValidSettings = isValidRoot && parsed.settings && typeof parsed.settings === 'object' && !Array.isArray(parsed.settings);
+                const isValidHistory = isValidRoot && Array.isArray(parsed.history);
+
+                if (!isValidPlayers || !isValidSettings || !isValidHistory) {
+                    showModal('구조 오류', '유효한 당구 삼국지 백업 파일이 아닙니다.\n(players 배열, settings 객체, history 배열 구조 필요)');
+                    return;
+                }
+
+                showConfirmModal(
+                    'JSON 백업 복원',
+                    `선택한 파일(${file.name})의 데이터로 현재 기록을 덮어쓰시겠습니까?\n로컬 및 클라우드 데이터가 즉시 교체됩니다.`,
+                    async () => {
+                        try {
+                            const clonedParsed = JSON.parse(JSON.stringify(parsed));
+                            window.state = typeof window.normalizeState === 'function'
+                                ? window.normalizeState(clonedParsed)
+                                : {
+                                    players: clonedParsed.players.map(p => ({
+                                        ...p,
+                                        midStack: Number.isFinite(Number(p.midStack)) ? Number(p.midStack) : 0
+                                    })),
+                                    settings: {
+                                        ratioRank1: 0,
+                                        ratioRank2: 30,
+                                        ratioRank3: 70,
+                                        rank1Enabled: true,
+                                        rank1TargetStack: 2,
+                                        rank1DeltaDama: 20,
+                                        rank2Enabled: false,
+                                        rank2TargetStack: 2,
+                                        rank2DeltaDama: -10,
+                                        rank3Enabled: true,
+                                        rank3TargetStack: 2,
+                                        rank3DeltaDama: -20,
+                                        stepPromo: 20,
+                                        stepReleg: 20,
+                                        targetWinStack: 2,
+                                        targetLossStack: 2,
+                                        ...clonedParsed.settings
+                                    },
+                                    history: clonedParsed.history
+                                };
+
+                            await window.saveState();
+                            syncRatioUI();
+                            syncRuleUI();
+                            renderAll();
+
+                            const gameCountEl = document.getElementById('game-count');
+                            if (gameCountEl) {
+                                renderMatchesInputs(parseInt(gameCountEl.value) || 1);
+                            }
+                            hidePreview();
+
+                            showModal('복원 완료', `백업 파일의 데이터(모임 기록 ${window.state.history.length}건)가 복원 및 동기화되었습니다.`);
+                        } catch (err) {
+                            console.error('JSON 복원 적용 오류:', err);
+                            showModal('복원 오류', '백업 데이터를 적용하는 중 오류가 발생했습니다.');
+                        }
+                    },
+                    '복원/덮어쓰기'
+                );
+            };
+
+            reader.onerror = () => {
+                input.value = '';
+                showModal('읽기 오류', '선택한 파일을 읽는 중 오류가 발생했습니다.');
+            };
+
+            reader.readAsText(file, 'utf-8');
         }
     </script>
 </body>
