@@ -1516,20 +1516,20 @@
                         ? 'fa-solid fa-arrow-up text-emerald-400'
                         : 'fa-solid fa-arrow-down text-rose-400';
 
-                    badgeHTML = `<span class="inline-flex items-center gap-1 ${badgeStyle} text-[11px] px-2 py-0.5 rounded-full font-bold whitespace-nowrap">
+                    badgeHTML = `<span class="inline-flex items-center gap-0.5 sm:gap-1 ${badgeStyle} text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded-full font-bold whitespace-nowrap tracking-tight">
                         <i class="${iconClass}"></i> ${activeEntry.rank}등 ${activeEntry.stack}연속 중 (${conditionMsg})
                     </span>`;
                 } else {
-                    badgeHTML = `<span class="inline-flex items-center gap-1 bg-slate-800 text-slate-400 border border-slate-700 text-xs px-2.5 py-1 rounded-full font-medium">
+                    badgeHTML = `<span class="inline-flex items-center gap-1 bg-slate-800 text-slate-400 border border-slate-700 text-[11px] sm:text-xs px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full font-medium whitespace-nowrap">
                         <i class="fa-solid fa-shield text-slate-500"></i> 안정
                     </span>`;
                 }
 
                 const cardHTML = `
-                    <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl shadow-lg flex items-center justify-between gap-2">
-                        <div class="space-y-1 min-w-0">
-                            <div class="flex items-center flex-wrap gap-1.5">
-                                <span class="font-black text-lg text-white">${player.name}</span>
+                    <div class="bg-slate-900 border border-slate-800 px-3 py-3.5 sm:p-4 rounded-2xl shadow-lg flex items-center justify-between gap-1.5 sm:gap-2">
+                        <div class="space-y-1 min-w-0 flex-1">
+                            <div class="flex items-center gap-1 sm:gap-1.5 flex-nowrap">
+                                <span class="font-black text-base sm:text-lg text-white shrink-0 whitespace-nowrap">${player.name}</span>
                                 ${badgeHTML}
                             </div>
                             <div class="text-xs text-slate-400 flex gap-3 pt-1">
@@ -1537,11 +1537,11 @@
                                 <span>총 게임: <strong class="text-slate-200">${player.totalGames}판</strong></span>
                             </div>
                         </div>
-                        <button onclick="promptEditDama('${player.id}')" class="text-right bg-slate-950 hover:bg-slate-800 active:scale-95 transition px-3.5 py-2 rounded-xl border border-slate-800 group cursor-pointer">
-                            <div class="text-[10px] text-slate-500 font-bold uppercase tracking-wider flex items-center justify-end gap-1 group-hover:text-emerald-400">
+                        <button onclick="promptEditDama('${player.id}')" class="shrink-0 min-w-[86px] sm:min-w-[96px] text-right bg-slate-950 hover:bg-slate-800 active:scale-95 transition px-2.5 sm:px-3.5 py-2 rounded-xl border border-slate-800 group cursor-pointer">
+                            <div class="text-[10px] text-slate-500 font-bold uppercase tracking-normal sm:tracking-wider flex items-center justify-end gap-1 whitespace-nowrap group-hover:text-emerald-400">
                                 <span>현재 다마</span> <i class="fa-solid fa-pen-to-square text-[10px]"></i>
                             </div>
-                            <div class="text-2xl font-black text-gold">${player.dama}</div>
+                            <div class="text-2xl font-black text-gold leading-tight tabular-nums whitespace-nowrap">${player.dama}</div>
                         </button>
                     </div>
                 `;
@@ -2194,11 +2194,12 @@
                                     <div class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
                                         <i class="fa-solid fa-calendar-day"></i> ${item.date}
                                     </div>
-                                    <div class="text-[10px] text-slate-400 mt-0.5">
-                                        총 ${item.gameCount}판 진행 | 총 당구비 ${item.totalCost.toLocaleString()}원 ${ratioInfo}
+                                    <div class="text-[10px] text-slate-400 mt-0.5 space-y-0.5">
+                                        <div>총 ${item.gameCount}판 진행</div>
+                                        <div>총 당구비 ${item.totalCost.toLocaleString()}원 ${ratioInfo}</div>
                                     </div>
                                 </div>
-                                <button onclick="confirmDeleteHistory('${item.id}')" class="text-xs text-rose-400 hover:text-rose-300 bg-rose-500/10 border border-rose-500/20 px-2 py-1 rounded-lg flex items-center gap-1 active:scale-95 transition">
+                                <button onclick="confirmDeleteHistory('${item.id}')" class="shrink-0 whitespace-nowrap text-xs text-rose-400 hover:text-rose-300 bg-rose-500/10 border border-rose-500/20 px-2 py-1 rounded-lg flex items-center gap-1 active:scale-95 transition">
                                     <i class="fa-solid fa-trash-can"></i> 삭제
                                 </button>
                             </div>
